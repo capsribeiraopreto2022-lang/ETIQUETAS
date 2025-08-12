@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Pedido de Alimentação — 30 linhas</title>
+  <style>
+    :root {
+      --bg:#f7f7fb; --card:#fff; --accent:#0b5ed7; --muted:#6b7280;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      margin: 24px;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: var(--card);
+      padding: 16px;
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(11,78,135,0.06);
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      color: #111827;
+    }
+    .header-fields {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      font-weight: 600;
+      color: #374151;
+    }
+    .header-fields label {
+      display: flex;
+      flex-direction: column;
+      font-size: 14px;
+      flex: 1 1 200px;
+    }
+    .header-fields input {
+      padding: 6px 8px;
+      font-size: 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      margin-top: 4px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    thead th {
+      background: #f1f5f9;
+      padding: 8px;
+      border-bottom: 1px solid #e6edf3;
+      text-align: left;
+      color: #111827;
+    }
+    tbody td {
+      border-bottom: 1px dashed #e9eef5;
+      padding: 4px 6px;
+    }
+    tbody td.num {
+      text-align: center;
+      font-weight: 600;
+      width: 4%;
+      padding-top: 8px;
+      padding-bottom: 8px;
+      user-select:none;
+    }
+    tbody td.nome {
+      width: 42%;
+    }
+    tbody td.hygia {
+      width: 15%;
+    }
+    tbody td.nasc {
+      width: 15%;
+    }
+    tbody td.refeicao {
+      width: 20%;
+    }
+    input[type="text"], input[type="date"], select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 6px 8px;
+      font-size: 13px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+    }
+    .controls {
+      margin-top: 14px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background-color 0.2s;
+    }
+    button:hover {
+      background: #084298;
+    }
+    @media print {
+      body, .container {
+        margin: 0;
+        box-shadow: none;
+      }
+      table, thead, tbody, tr, td, th {
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>PEDIDO DE ALIMENTAÇÃO</h1>
+
+    <div class="header-fields">
+      <label>Unidade:<input type="text" name="unidade" placeholder="Digite a unidade"></label>
+      <label>Setor:<input type="text" name="setor" placeholder="Digite o setor"></label>
+      <label>Data do pedido:<input type="date" name="data_pedido"></label>
+      <label>Nome de quem está fazendo o pedido:<input type="text" name="solicitante" placeholder="Digite o nome"></label>
+    </div>
+
+    <form id="dietForm" onsubmit="return false;">
+      <table>
+        <thead>
+          <tr>
+            <th>Nº</th>
+            <th>Nome completo</th>
+            <th>Hygia</th>
+            <th>Data de nascimento</th>
+            <th>Tipo de refeição</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+
+      <div class="controls">
+        <button id="btnSavePrint" type="button">Salvar e Imprimir Pedido</button>
+        <button id="btnGenerateLabels" type="button">Gerar Etiquetas</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const tbody = document.getElementById('tbody');
+    const refeicaoOptions = ['', 'Geral', 'Branda', 'Hipossódica', 'DM', 'Vegetariana', 'Sopa', 'Pastosa'];
+
+    function createRow(index) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="num">${index}</td>
+        <td class="nome"><input type="text" name="nome[]" placeholder="Nome completo"></td>
+        <td class="hygia"><input type="text" name="hygia[]" placeholder="Hygia"></td>
+        <td class="nasc"><input type="date" name="nasc[]"></td>
+        <td class="refeicao">
+          <select name="refeicao[]">
+            ${refeicaoOptions.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+          </select>
+        </td>
+      `;
+      return tr;
+    }
+
+    function fillInitial() {
+      tbody.innerHTML = '';
+      for(let i=1; i<=30; i++) {
+        tbody.appendChild(createRow(i));
+      }
+    }
+    fillInitial();
+
+    function serializeForm() {
+      const nomes = Array.from(document.getElementsByName('nome[]')).map(i => i.value.trim());
+      const hygias = Array.from(document.getElementsByName('hygia[]')).map(i => i.value.trim());
+      const nascs = Array.from(document.getElementsByName('nasc[]')).map(i => i.value);
+      const refeicoes = Array.from(document.getElementsByName('refeicao[]')).map(i => i.value);
+
+      const unidade = document.getElementsByName('unidade')[0].value.trim();
+      const setor = document.getElementsByName('setor')[0].value.trim();
+      const data_pedido = document.getElementsByName('data_pedido')[0].value;
+      const solicitante = document.getElementsByName('solicitante')[0].value.trim();
+
+      let pacientes = [];
+      for(let i=0; i<nomes.length; i++) {
+        // Se nome vazio, pula paciente (linha vazia)
+        if(!nomes[i]) continue;
+        pacientes.push({
+          numero: i+1,
+          nome: nomes[i],
+          hygia: hygias[i] || '',
+          nascimento: nascs[i] || '',
+          refeicao: refeicoes[i] || ''
+        });
+      }
+
+      return {
+        unidade,
+        setor,
+        data_pedido,
+        solicitante,
+        pacientes
+      };
+    }
+
+    // Botão Salvar e Imprimir Pedido
+    document.getElementById('btnSavePrint').addEventListener('click', () => {
+      const data = serializeForm();
+      if(data.pacientes.length === 0) {
+        alert('Preencha ao menos um paciente para salvar e imprimir.');
+        return;
+      }
+
+      const printWindow = window.open('', '_blank', 'width=1100,height=700');
+      printWindow.document.write(`
+        <html>
+        <head>
+          <title>Pedido de Alimentação</title>
+          <style>
+            body {
+              font-family: Arial, sans-serif;
+              margin: 20px;
+              font-size: 12px;
+            }
+            h1 {
+              text-align: center;
+              margin-bottom: 10px;
+            }
+            table {
+              width: 100%;
+              border-collapse: collapse;
+              font-size: 12px;
+            }
+            th, td {
+              border: 1px solid #999;
+              padding: 6px 8px;
+              text-align: left;
+            }
+            th {
+              background: #f1f5f9;
+            }
+            td.num {
+              text-align: center;
+              width: 3%;
+              font-weight: 600;
+            }
+            @media print {
+              @page {
+                size: landscape;
+                margin: 10mm;
+              }
+            }
+          </style>
+        </head>
+        <body>
+          <h1>Pedido de Alimentação</h1>
+          <p><strong>Unidade:</strong> ${data.unidade || '---'} &nbsp;&nbsp;&nbsp; <strong>Setor:</strong> ${data.setor || '---'} &nbsp;&nbsp;&nbsp; <strong>Data do pedido:</strong> ${data.data_pedido || '---'}</p>
+          <p><strong>Solicitante:</strong> ${data.solicitante || '---'}</p>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Nº</th><th>Nome completo</th><th>Hygia</th><th>Data de nascimento</th><th>Tipo de refeição</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.pacientes.map(p => `
+                <tr>
+                  <td class="num">${p.numero}</td>
+                  <td>${p.nome}</td>
+                  <td>${p.hygia}</td>
+                  <td>${p.nascimento}</td>
+                  <td>${p.refeicao}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <script>window.onload = () => { window.print(); }</script>
+        </body>
+        </html>
+      `);
+      printWindow.document.close();
+    });
+
+    // Botão Gerar Etiquetas
+    document.getElementById('btnGenerateLabels').addEventListener('click', () => {
+      const data = serializeForm();
+      if(data.pacientes.length === 0) {
+        alert('Preencha ao menos um paciente para gerar etiquetas.');
+        return;
+      }
+
+      // Criar HTML para etiquetas 2 por linha, tamanho 111mm x 20mm
+      const etiquetasHTML = data.pacientes.map((p, i) => `
+        <div class="etiqueta">
+          <div><strong>Nome:</strong> ${p.nome}</div>
+          <div><strong>Hygia:</strong> ${p.hygia}</div>
+          <div><strong>Data Nasc:</strong> ${p.nascimento}</div>
+        </div>
+        ${ (i % 2 === 1) ? '<div class="clear"></div>' : '' }
+      `).join('');
+
+      const printWindow = window.open('', '_blank', 'width=700,height=500');
+      printWindow.document.write(`
+        <html>
+        <head>
+          <title>Etiquetas de Pacientes</title>
+          <style>
+            @page {
+              margin: 10mm;
+              size: auto;
+            }
+            body {
+              font-family: Arial, sans-serif;
+              margin: 0;
+              padding: 0;
+              font-size: 11px;
+            }
+            .etiqueta {
+              box-sizing: border-box;
+              border: 1px solid #666;
+              width: 111mm;
+              height: 20mm;
+              padding: 2mm 6mm;
+              float: left;
+              margin-bottom: 4mm;
+              margin-right: 4mm;
+              overflow: hidden;
+            }
+            .clear {
+              clear: both;
+            }
+            strong {
+              color: #0b5ed7;
+            }
+            @media print {
+              body {
+                margin: 0;
+              }
+              .etiqueta {
+                border: 1px solid black;
+                page-break-inside: avoid;
+              }
+            }
+          </style>
+        </head>
+        <body onload="window.print();">
+          ${etiquetasHTML}
+        </body>
+        </html>
+      `);
+      printWindow.document.close();
+    });
+  </script>
+</body>
+</html>
