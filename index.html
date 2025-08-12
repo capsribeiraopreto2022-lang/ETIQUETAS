@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cadastro de Pacientes</title>
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+  <h1>Sistema de Cadastro</h1>
+
+  <section id="formulario-pedido">
+    <h2>Informações do Pedido</h2>
+    <form id="pedidoForm">
+      <label for="solicitante">Solicitante:</label>
+      <input type="text" id="solicitante" name="solicitante" required />
+
+      <label for="unidade">Unidade:</label>
+      <input type="text" id="unidade" name="unidade" required />
+
+      <label for="setor">Setor:</label>
+      <input type="text" id="setor" name="setor" required />
+
+      <label for="dataPedido">Data do Pedido:</label>
+      <input type="date" id="dataPedido" name="dataPedido" required />
+
+      <button type="submit">Salvar Pedido</button>
+    </form>
+  </section>
+
+<section id="formulario-paciente">
+  <h2>Cadastro de Pacientes</h2>
+  <form id="pacienteForm">
+    <label for="nomePaciente">Nome:</label>
+    <input type="text" id="nomePaciente" name="nomePaciente" required />
+
+    <label for="dataNascimentoPaciente">Data de Nascimento:</label>
+    <input type="date" id="dataNascimentoPaciente" name="dataNascimentoPaciente" required />
+
+    <label for="dietaPaciente">Dieta:</label>
+    <select id="dietaPaciente" name="dietaPaciente" required>
+      <option value="">Selecione a dieta</option>
+      <option value="GERAL">GERAL</option>
+      <option value="PASTOSA">PASTOSA</option>
+      <option value="BRANDA">BRANDA</option>
+      <option value="VEGETARIANA">VEGETARIANA</option>
+      <option value="HIPOSSÓDICA">HIPOSSÓDICA</option>
+      <option value="DM">DM</option>
+      <option value="SOPA">SOPA</option>
+    </select>
+
+    <label for="refeicaoPaciente">Refeição:</label>
+    <select id="refeicaoPaciente" name="refeicaoPaciente" required>
+      <option value="">Selecione a refeição</option>
+      <option value="Almoço">Almoço</option>
+      <option value="Janta">Janta</option>
+    </select>
+
+    <button type="submit">Adicionar Paciente</button>
+  </form>
+</section>
+
+<section id="lista-pacientes">
+  <h2>Pacientes Cadastrados</h2>
+  <div id="dadosPedidoHeader"></div> <!-- <-- novo -->
+  <ul id="pacientesList"></ul>
+</section>
+
+  <script src="main.js"></script>
+</body>
+</html>
